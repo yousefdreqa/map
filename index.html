@@ -398,7 +398,7 @@
 
   const IMG = {
     mission: "img/s0.jpg", m1: "img/p-k3.jpg", m2: "img/p-w8.jpg", m3: "img/p-d5.jpg",
-    gift: "img/g-t2.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg"
+    gift: "img/g-t2.jpg", recipe: "img/r-c4.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg"
   };
 
   const LETTER = [
@@ -425,15 +425,16 @@
       reward: [{ map: 2, src: IMG.m2, alt: "Map fragment 2: a road from the market stall, past the village, to a stone oven." }] },
 
     { title: "The Hearth",
-      text: ["You carry the ingredients now. Cook them.",
+      lead: { src: IMG.recipe, caption: "The recipe", alt: "Recipe card: fruit salad with a nut-based drink, seven steps. The last step gives a number to dial for the next challenge." },
+      text: ["You carry the ingredients now. Follow the recipe.",
              "When it is ready, call her and prove that you cooked it yourself.",
              "If she is convinced, she will give you a secret word."],
       gate: { type: "code", seed: 3, keys: ["tgkvyr1t1d"], label: "The secret word", cta: "Speak the word" },
       reward: [{ map: 3, src: IMG.m3, alt: "Map fragment 3: a road from the stone oven to an ancient ziggurat." },
-               { note: "Find the next person. The answers are with him.", phone: "+964 775 253 8710" }] },
+               { note: "Find the next person. The answers are with him." }] },
 
     { title: "The Riddle",
-      text: ["Call the number you were given. The one who answers holds a riddle for you.",
+      text: ["Call the number written on the recipe. The one who answers holds a riddle for you.",
              "Solve it, and write the answer here."],
       gate: { type: "code", seed: 4, keys: ["2dt6fjkl5mz", "26syfoyf2u7"], label: "Your answer", cta: "Give the answer" },
       reward: [{ pic: IMG.gift, alt: "Gift card: ChatGPT subscription, monthly, starting December 4.", caption: "A gift for you" },
@@ -827,7 +828,7 @@
       h("p", { class: "kicker", text: "Mission " + ROMAN[i] + (c.kicker ? " · " + c.kicker : "") }),
       h("h2", { text: c.title }));
     if (c.lead) {
-      const lead = picture(c.lead.src, c.lead.alt, "The mission card", "Tap to enlarge", false, 0);
+      const lead = picture(c.lead.src, c.lead.alt, c.lead.caption || "The mission card", "Tap to enlarge", false, 0);
       lead.querySelector("figcaption").style.color = "var(--ink-soft)";
       lead.querySelector("small").style.color = "var(--ink-soft)";
       card.appendChild(lead);
