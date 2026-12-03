@@ -370,6 +370,20 @@
   .bigseal.broken .half.l { transform: translate(-60px, 70px) rotate(-38deg); opacity: 0; }
   .bigseal.broken .half.r { transform: translate(60px, 70px) rotate(38deg); opacity: 0; }
 
+  /* ---------- Music button ---------- */
+  .sound {
+    position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 70;
+    width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    font-size: 1.5rem; line-height: 1; color: #fff3da;
+    background: radial-gradient(circle at 30% 25%, var(--wax-hi), var(--wax) 65%, #5f110e);
+    box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,220,190,.45), inset 0 -3px 6px rgba(50,5,5,.5);
+    -webkit-tap-highlight-color: transparent; transition: transform .18s ease, filter .3s ease;
+  }
+  .sound:active { transform: scale(.92); }
+  .sound:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .sound.off { filter: grayscale(1) brightness(.75); }
+  .sound.off::after { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; background: #fff3da; transform: rotate(-45deg); }
+
   /* ---------- Lightbox ---------- */
   #lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(12,7,3,.94); animation: fadein .3s ease; }
   @keyframes fadein { from { opacity: 0; } }
@@ -447,6 +461,8 @@
 
   <div id="chapters"></div>
 </main>
+
+<button class="sound" id="sound" type="button" hidden aria-label="Music" aria-pressed="true">&#9834;&#xFE0E;</button>
 
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged picture">
   <button class="btn close" type="button">Close</button>
@@ -529,8 +545,8 @@
 
     { title: "The Library",
       text: ["Your fourth fragment carries a seal. Follow it: it opens a book.",
-             "One last word is kept by Rami. Ask him for it."],
-      gate: { type: "code", seed: 5, keys: ["pxileevo61"], label: "Rami's word", cta: "Speak the word" },
+             "One last word is kept by Nadia. Ask her for it."],
+      gate: { type: "code", seed: 5, keys: ["pxileevo61"], label: "Nadia's word", cta: "Speak the word" },
       reward: [{ map: 5, src: IMG.m5, alt: "Map fragment 5: a flying cart of books leaving the library for a small planet where a little prince sits beside a rose." }] },
 
     { title: "The Rose",
@@ -1115,6 +1131,31 @@
   for (let i = 0; i < N; i++) put(i, "");
   trail(false);
   if (state.done === N) rain("star", 0);
+
+  // ---------- Music ----------
+  (function () {
+    const SKEY = "treasure-map-sound";
+    const btn = document.getElementById("sound");
+    const audio = new Audio();
+    audio.loop = true; audio.volume = .35; audio.preload = "auto";
+    let muted = false, started = false;
+    try { muted = localStorage.getItem(SKEY) === "off"; } catch (e) {}
+    function show() { btn.classList.toggle("off", muted); btn.setAttribute("aria-pressed", String(!muted)); }
+    function play() { started = true; if (!muted) audio.play().catch(function () {}); }
+    audio.addEventListener("canplay", function () { btn.hidden = false; show(); }, { once: true });
+    audio.addEventListener("error", function () { btn.hidden = true; });
+    btn.addEventListener("click", function () {
+      muted = !muted;
+      try { localStorage.setItem(SKEY, muted ? "off" : "on"); } catch (e) {}
+      show();
+      if (muted) audio.pause(); else play();
+    });
+    ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { if (!started) play(); }, { once: true }); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) audio.pause(); else if (started && !muted) audio.play().catch(function () {});
+    });
+    audio.src = "music.mp3";
+  })();
 
   // ---------- Intro ----------
   const intro = document.getElementById("intro"), seal = document.getElementById("seal");
