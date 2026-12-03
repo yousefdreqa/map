@@ -264,10 +264,75 @@
   .hold circle { fill: none; stroke-width: 4; }
   @keyframes breathe { 50% { box-shadow: 0 8px 16px rgba(70,20,10,.5), 0 0 0 10px rgba(143,29,24,.18), inset 0 1px 0 rgba(255,220,190,.45), inset 0 -4px 8px rgba(50,5,5,.5); } }
 
+  /* ---------- Lantern, sand, night sky ---------- */
+  .cave {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, #7a5630, #3a2613);
+    box-shadow: inset 0 0 30px #000, 0 0 0 1px rgba(90,50,14,.6);
+    touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none;
+  }
+  .decoy { position: absolute; font-size: 1.9rem; line-height: 1; color: #b08a50; opacity: .85; }
+  .key {
+    position: absolute; width: 60px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center; transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .key svg { width: 46px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+  .key.found { z-index: 3; animation: keyfound 1.6s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes keyfound { to { transform: translate(-50%, -50%) rotate(0deg) scale(2.3); filter: drop-shadow(0 0 14px #ffd98a); } }
+  .dark {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(circle 84px at var(--x, 50%) var(--y, 50%), rgba(255,200,110,.14) 0, rgba(12,7,3,.5) 55%, rgba(12,7,3,.99) 100%);
+    transition: opacity 1.4s ease;
+  }
+  .cave.lit .dark { opacity: 0; }
+
+  .beach { position: relative; width: 100%; aspect-ratio: 16 / 11; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(90,50,14,.6); }
+  .pit { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 50%, #2e1d0e, #6b4a26 75%, #8a6436); box-shadow: inset 0 0 40px #000; }
+  .pit p { margin: 0; font: italic 400 1.6rem var(--title); color: var(--paper); opacity: 0; transition: opacity 1.2s ease .8s; }
+  .sand { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity 1.4s ease; }
+  .sand:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .beach.dug .sand { opacity: 0; pointer-events: none; }
+  .beach.dug .pit p { opacity: 1; }
+
+  .nightsky {
+    --hint: 0;
+    position: relative; width: 100%; aspect-ratio: 5 / 4; border-radius: 10px; overflow: hidden;
+    background:
+      radial-gradient(1.5px 1.5px at 9% 22%, rgba(255,248,226,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 31% 71%, rgba(255,248,226,.6) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 57% 12%, rgba(255,248,226,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 73% 55%, rgba(255,248,226,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 91% 83%, rgba(255,248,226,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 44% 40%, rgba(255,248,226,.5) 50%, transparent 51%),
+      linear-gradient(180deg, #120d1a 0%, #241a2c 55%, #4a3020 100%);
+    box-shadow: inset 0 0 30px #000, 0 0 0 1px rgba(90,50,14,.6);
+    transition: filter 2s ease;
+  }
+  .st { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+  .st:focus-visible { outline: 2px solid var(--gold); border-radius: 50%; }
+  .st i {
+    display: block; width: calc(5px * var(--s, 1)); height: calc(5px * var(--s, 1)); border-radius: 50%;
+    background: #f6eed8; box-shadow: 0 0 6px 1px rgba(246,238,216,.8);
+    animation: twinkle 3s ease-in-out infinite; animation-delay: var(--dl, 0s);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .st.mine i {
+    background: #ffd98a;
+    box-shadow: 0 0 calc(7px + 16px * var(--hint)) calc(1px + 4px * var(--hint)) rgba(255,205,110,.95);
+    animation: mine 2.4s ease-in-out infinite;
+  }
+  @keyframes mine { 50% { transform: scale(calc(1.3 + var(--hint) * 1.3)); } }
+  .st.out i { opacity: 0; transform: scale(0); animation: none; }
+  .nightsky.won .st:not(.mine) i { opacity: .3; }
+  .st.mine.found i { animation: flare 2.6s ease forwards; }
+  @keyframes flare { to { transform: scale(7); box-shadow: 0 0 46px 16px rgba(255,214,130,.95); background: #fff6dc; } }
+
   /* ---------- Letter ---------- */
   .letter { padding: 34px 26px 30px; font-size: 1.3rem; line-height: 1.6; }
   .letter .greet { font: 400 2.5rem/1.1 var(--script); color: var(--wax); margin-bottom: 18px; }
   .letter .sign { font: 400 2.4rem/1.1 var(--script); color: var(--wax); text-align: right; margin-top: 22px; }
+  .letter .sign + .sign { margin-top: 4px; }
   .letter.writing p { animation: ink 1.6s ease both; animation-delay: var(--d); }
   @keyframes ink { from { opacity: 0; filter: blur(5px); transform: translateY(10px); } }
 
@@ -325,6 +390,7 @@
     .gate .btn { width: 100%; }
     .letter { font-size: 1.2rem; padding: 28px 20px 26px; }
     .letter .greet { font-size: 2.1rem; }
+    .rail .node { width: 18px; height: 18px; margin-left: -9px; top: 2px; font-size: .6rem; line-height: 15px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -358,7 +424,7 @@
   <header>
     <p class="name">Mohammed,</p>
     <h1>The Treasure Map</h1>
-    <p class="sub">The search has begun. Six missions, six fragments, one treasure.</p>
+    <p class="sub">The search has begun. Ten missions, nine fragments, one treasure.</p>
     <div class="rule">&#10022;</div>
   </header>
 
@@ -373,7 +439,7 @@
     <ul class="laws">
       <li>Missions open one at a time, in order.</li>
       <li>Every mission you pass earns you a fragment of the map.</li>
-      <li>Some missions ask for a photo as proof. Others ask for a secret word that only a guardian can give you.</li>
+      <li>Some missions ask for a photo as proof, some for a secret word that only a guardian can give you, and some you must solve right here.</li>
       <li>A guardian gives the word only when you have earned it.</li>
       <li>Your progress is kept on this phone, so always come back in the same browser.</li>
     </ul>
@@ -392,21 +458,40 @@
 (function () {
   "use strict";
   const KEY = "treasure-map-v1";
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const MAPS = 9;
   const KNIGHT = "♞︎";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const IMG = {
     mission: "img/s0.jpg", m1: "img/p-k3.jpg", m2: "img/p-w8.jpg", m3: "img/p-d5.jpg",
-    gift: "img/g-t2.jpg", recipe: "img/r-c4.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg"
+    gift: "img/g-t2.jpg", recipe: "img/r-c4.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg",
+    m7: "img/p-e6.jpg", m8: "img/p-s2.jpg", m9: "img/p-z0.jpg"
   };
 
-  const LETTER = [
-    "Among a thousand roses, there may be many just as beautiful as yours.",
-    "But what makes a rose precious is not its beauty, nor how rare it may be. It is the tenderness with which you care for it, the time you devote to it, and the love that makes it yours.",
-    "For what is essential is invisible to the eye.",
-    "And that is what makes your rose special and unique in all the universe."
-  ];
+  const LETTERS = {
+    rose: { greet: "My Beloved Mohammed,", sign: ["Your rose."], lines: [
+      "Among a thousand roses, there may be many just as beautiful as yours.",
+      "But what makes a rose precious is not its beauty, nor how rare it may be. It is the tenderness with which you care for it, the time you devote to it, and the love that makes it yours.",
+      "For what is essential is invisible to the eye.",
+      "And that is what makes your rose special and unique in all the universe." ] },
+    star: { greet: "Beloved Mohammed,", sign: ["Forever yours,", "Nadia"], lines: [
+      "You have traveled so far to find this treasure.",
+      "You have followed the clues, crossed oceans on the wings of your imagination and wandered through foreign lands. You have opened envelopes filled with letters, and even soared beyond the boundaries of reality, through the paradoxical and fantastical worlds of fairy tales.",
+      "And now, at the end of your journey, you have reached the sea.",
+      "Perhaps you thought your treasure would be buried beneath the sand, waiting for your hands to uncover it.",
+      "But, my love, some treasures cannot be buried, held, or hidden away.",
+      "Your treasure was never beneath your feet.",
+      "Lift your eyes, my darling.",
+      "Look beyond the sea, beyond the horizon, beyond all the distance that separates us.",
+      "Look up at the sky.",
+      "Somewhere above you, among countless stars, there is one that now carries your name.",
+      "A star I have chosen for you.",
+      "Yet its light is not something I have given you. It is a mirror of the light that has always lived within you, the light you radiate into the firmament, reaching farther than your eyes could ever follow.",
+      "I have only given that reflection a place among the stars, so that the heavens themselves may bear witness to the light you bring into this world.",
+      "The treasure you have been searching for is a star.",
+      "And that star is yours." ] }
+  };
 
   const CH = [
     { title: "The Chessboard", kicker: "December 3",
@@ -453,7 +538,32 @@
              "Press and hold to care for it. Let go too soon and it begins to fade."],
       gate: { type: "rose" },
       reward: [{ map: 6, src: IMG.m6, alt: "Map fragment 6: the knight carries a red rose through a beam of light above an olive grove and a quiet village." },
-               { letter: true }] }
+               { letter: "rose" }] },
+
+    { title: "The Letter",
+      text: ["Read her letter once more, slowly. One line in it opens the road ahead.",
+             "Complete it: \u201CWhat is essential is invisible to the \u2026\u201D"],
+      gate: { type: "code", seed: 7, keys: ["20p0vf0odla", "25flnnxphda", "llit4r3042", "15l2jobelli", "r8dxy715gi", "16y96u89ppw"], label: "The missing word", cta: "Give the word" },
+      reward: [{ map: 7, src: IMG.m7, alt: "Map fragment 7: a road from a sealed envelope and a rose to an ornate key." }] },
+
+    { title: "The Key",
+      text: ["The road ends at a locked door, and its key is lost in the dark.",
+             "Move the lantern with your finger. When you find the key, touch it."],
+      gate: { type: "lantern" },
+      reward: [{ map: 8, src: IMG.m8, alt: "Map fragment 8: the knight on a beach at sunset, with an X marked in the sand." }] },
+
+    { title: "The Shore",
+      text: ["You have reached the sea, and an X marks the spot.",
+             "Dig. Rub the sand away with your finger."],
+      gate: { type: "dig" },
+      reward: [{ note: "The sand is empty. Wait for nightfall." }] },
+
+    { title: "The Star",
+      text: ["Night has fallen over the sea.",
+             "Among all these stars, one is waiting for you. Find it and touch it."],
+      gate: { type: "star" },
+      reward: [{ map: 9, src: IMG.m9, alt: "Map fragment 9: from the beach, the road rises into a night sky full of constellations, to one great shining star." },
+               { letter: "star" }] }
   ];
   const N = CH.length;
 
@@ -504,7 +614,7 @@
 
   // ---------- Dust, sparks and petals ----------
   const sky = document.getElementById("sky"), ctx = sky.getContext("2d");
-  let W = 0, H = 0, parts = [], petalsOn = false;
+  let W = 0, H = 0, parts = [], fall = null, fallTimer = 0;
   function size() {
     const d = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
@@ -521,6 +631,8 @@
     }
   }
   function petal() { return { t: 2, x: Math.random() * W, y: -20, vy: .5 + Math.random() * 1, sw: Math.random() * 6.3, rot: Math.random() * 6.3, vr: (Math.random() - .5) * .06, r: 5 + Math.random() * 6, c: ["#a3201b", "#c22f27", "#d9483a", "#8f1d18"][Math.floor(Math.random() * 4)] }; }
+  function glint() { return { t: 3, x: Math.random() * W, y: -10, vy: .25 + Math.random() * .6, r: 2.5 + Math.random() * 4, ph: Math.random() * 6.3 }; }
+  function rain(kind, ms) { fall = kind; clearTimeout(fallTimer); if (ms) fallTimer = setTimeout(function () { fall = null; }, ms); }
   const GOLD = ["#d2a24a", "#f6e7c3", "#fff8e2", "#c7402f"];
   let tick = 0;
   function frame() {
@@ -528,7 +640,7 @@
     if (document.hidden) return;
     tick++;
     ctx.clearRect(0, 0, W, H);
-    if (petalsOn && !reduce && tick % 34 === 0 && parts.length < 70) parts.push(petal());
+    if (fall && !reduce && tick % 34 === 0 && parts.length < 70) parts.push(fall === "petal" ? petal() : glint());
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
       if (p.t === 0) {
@@ -542,6 +654,14 @@
         if (p.life <= 0) { parts.splice(i, 1); continue; }
         ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      } else if (p.t === 3) {
+        p.y += p.vy; p.ph += .06;
+        if (p.y > H + 10) { parts.splice(i, 1); continue; }
+        const r = p.r;
+        ctx.globalAlpha = .35 + .6 * (1 + Math.sin(p.ph)) / 2; ctx.fillStyle = "#ffe2a0";
+        ctx.beginPath(); ctx.moveTo(p.x, p.y - r);
+        ctx.quadraticCurveTo(p.x, p.y, p.x + r, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + r);
+        ctx.quadraticCurveTo(p.x, p.y, p.x - r, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - r); ctx.fill();
       } else {
         p.sw += .025; p.x += Math.sin(p.sw) * .9; p.y += p.vy; p.rot += p.vr;
         if (p.y > H + 20) { parts.splice(i, 1); continue; }
@@ -575,7 +695,7 @@
     const pct = (state.done / N * 100) + "%";
     fill.style.width = pct; knight.style.left = pct;
     nodes.forEach(function (n, i) { n.classList.toggle("got", i < state.done); });
-    document.getElementById("count").textContent = state.done === N ? "All six fragments are yours" : state.done + " of " + N + " fragments found";
+    document.getElementById("count").textContent = state.done === N ? "The treasure is yours" : state.done + " of " + N + " missions passed";
     if (move) { knight.classList.remove("hop"); void knight.offsetWidth; knight.classList.add("hop"); }
   }
 
@@ -634,7 +754,7 @@
     CH[i].reward.forEach(function (r) {
       let el;
       if (r.map) {
-        el = picture(r.src, r.alt, "Fragment " + ROMAN[r.map - 1] + " of " + ROMAN[N - 1], "Tap to enlarge", fresh, d);
+        el = picture(r.src, r.alt, "Fragment " + ROMAN[r.map - 1] + " of " + ROMAN[MAPS - 1], "Tap to enlarge", fresh, d);
         out.push(el);
         if (r.link) {
           const a = h("a", { class: "btn", href: r.link.href, target: "_blank", rel: "noopener", text: r.link.text });
@@ -653,10 +773,12 @@
         out.push(el);
       } else if (r.letter) {
         el = h("div", { class: "scroll letter" });
-        const lines = [h("p", { class: "greet", text: "My Beloved Mohammed," })];
-        LETTER.forEach(function (t) { lines.push(h("p", { text: t })); });
-        lines.push(h("p", { class: "sign", text: "Your rose." }));
-        lines.forEach(function (p, k) { if (fresh) p.style.setProperty("--d", (d + 1.2 + k * 2.2) + "s"); el.appendChild(p); });
+        const L = LETTERS[r.letter];
+        const lines = [h("p", { class: "greet", text: L.greet })];
+        L.lines.forEach(function (t) { lines.push(h("p", { text: t })); });
+        L.sign.forEach(function (t) { lines.push(h("p", { class: "sign", text: t })); });
+        const step = L.lines.length > 8 ? 1.5 : 2.2;
+        lines.forEach(function (p, k) { if (fresh) p.style.setProperty("--d", (d + 1.2 + k * step) + "s"); el.appendChild(p); });
         if (fresh) el.classList.add("writing", "appear"), el.style.setProperty("--d", (d + .6) + "s");
         out.push(el);
       }
@@ -811,6 +933,128 @@
     return wrap;
   }
 
+  const rnd = function (a, b) { return a + Math.random() * (b - a); };
+  function later(wrap, i, ms) { setTimeout(function () { if (wrap.isConnected) complete(i); }, reduce ? 600 : ms); }
+
+  function lanternGate(i) {
+    const cave = h("div", { class: "cave" });
+    ["\u265C", "\u265D", "\u265B", "\u265F", "\u265A", "\u265C"].forEach(function (g) {
+      const d = h("span", { class: "decoy", text: g + "\uFE0E", "aria-hidden": "true" });
+      d.style.left = rnd(6, 86) + "%"; d.style.top = rnd(8, 80) + "%"; d.style.transform = "rotate(" + rnd(-50, 50) + "deg)";
+      cave.appendChild(d);
+    });
+    const key = h("button", { class: "key", type: "button", "aria-label": "The key" });
+    key.appendChild(s("svg", { viewBox: "0 0 60 28", "aria-hidden": "true" },
+      s("circle", { cx: 11, cy: 14, r: 8, fill: "none", stroke: "#e9bd62", "stroke-width": 3.5 }),
+      s("path", { d: "M19 14 H55 M46 14 V23 M53 14 V21", fill: "none", stroke: "#e9bd62", "stroke-width": 3.5, "stroke-linecap": "round" })));
+    key.style.left = rnd(14, 86) + "%"; key.style.top = rnd(16, 84) + "%"; key.style.setProperty("--r", rnd(-60, 60) + "deg");
+    const dark = h("div", { class: "dark" });
+    cave.appendChild(key); cave.appendChild(dark);
+    const msg = h("p", { class: "msg", role: "status", text: "It is dark in here." });
+    const wrap = h("div", { class: "gate" }, cave, msg);
+    let found = false;
+    function light(e) {
+      const r = cave.getBoundingClientRect();
+      dark.style.setProperty("--x", (e.clientX - r.left) + "px"); dark.style.setProperty("--y", (e.clientY - r.top) + "px");
+    }
+    cave.addEventListener("pointerdown", light);
+    cave.addEventListener("pointermove", light);
+    key.addEventListener("click", function () {
+      if (found) return; found = true;
+      cave.classList.add("lit"); key.classList.add("found");
+      msg.textContent = "You found the key.";
+      const r = key.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 70, GOLD);
+      later(wrap, i, 2600);
+    });
+    return wrap;
+  }
+
+  function digGate(i) {
+    const CW = 640, CHT = 440;
+    const cv = h("canvas", { class: "sand", width: CW, height: CHT, tabindex: "0", role: "img", "aria-label": "Sand with an X marked on it. Rub to dig, or press Enter." });
+    const beach = h("div", { class: "beach" }, h("div", { class: "pit" }, h("p", { text: "Nothing but sand." })), cv);
+    const msg = h("p", { class: "msg", role: "status", text: "Dig at the X." });
+    const wrap = h("div", { class: "gate" }, beach, msg);
+    const g = cv.getContext("2d");
+    const gr = g.createLinearGradient(0, 0, CW, CHT); gr.addColorStop(0, "#e6c690"); gr.addColorStop(1, "#c89d5d");
+    g.fillStyle = gr; g.fillRect(0, 0, CW, CHT);
+    for (let k = 0; k < 3200; k++) { g.fillStyle = "rgba(110,72,26," + (Math.random() * .28) + ")"; g.fillRect(Math.random() * CW, Math.random() * CHT, 2, 2); }
+    g.strokeStyle = "rgba(150,104,48,.35)"; g.lineWidth = 3;
+    for (let k = 0; k < 5; k++) { const y = 50 + k * 85; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(160, y - 26, 420, y + 26, CW, y - 6); g.stroke(); }
+    g.strokeStyle = "rgba(104,60,20,.8)"; g.lineWidth = 18; g.lineCap = "round";
+    g.beginPath(); g.moveTo(250, 150); g.lineTo(390, 290); g.moveTo(390, 150); g.lineTo(250, 290); g.stroke();
+    g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.fillStyle = "#000"; g.lineWidth = 92;
+    let down = false, lx = 0, ly = 0, moves = 0, dug = false;
+    function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CHT / r.height]; }
+    function scoop(x, y, fromLast) {
+      g.beginPath();
+      if (fromLast) { g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); } else { g.arc(x, y, 46, 0, 6.283); g.fill(); }
+      lx = x; ly = y;
+    }
+    function check() {
+      if (dug) return;
+      const d = g.getImageData(0, 0, CW, CHT).data;
+      let clear = 0, n = 0;
+      for (let p = 3; p < d.length; p += 4 * 53) { n++; if (d[p] < 40) clear++; }
+      if (clear / n > .58) {
+        dug = true; beach.classList.add("dug");
+        msg.textContent = "There is nothing buried here.";
+        later(wrap, i, 3200);
+      }
+    }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} down = true; const p = pos(e); scoop(p[0], p[1], false); });
+    cv.addEventListener("pointermove", function (e) {
+      if (!down || dug) return;
+      const p = pos(e); scoop(p[0], p[1], true);
+      if (++moves % 5 === 0) burst(e.clientX, e.clientY, 2, ["#e6c690", "#c89d5d", "#a57f47"]);
+      if (moves % 14 === 0) check();
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) { cv.addEventListener(ev, function () { down = false; check(); }); });
+    cv.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      for (let k = 0; k < 4; k++) scoop(rnd(40, CW - 40), rnd(40, CHT - 40), false);
+      check();
+    });
+    return wrap;
+  }
+
+  function starGate(i) {
+    const night = h("div", { class: "nightsky" });
+    const cols = 6, rows = 5, target = Math.floor(rnd(0, cols * rows));
+    const stars = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const b = h("button", { class: "st", type: "button", "aria-label": "A star" }, h("i"));
+      b.style.left = ((c + .5 + rnd(-.28, .28)) / cols * 100) + "%";
+      b.style.top = ((r + .5 + rnd(-.28, .28)) / rows * 100) + "%";
+      b.style.setProperty("--s", rnd(.7, 1.3).toFixed(2));
+      b.style.setProperty("--dl", rnd(0, 3).toFixed(2) + "s");
+      if (stars.length === target) b.classList.add("mine");
+      night.appendChild(b); stars.push(b);
+    }
+    const msg = h("p", { class: "msg", role: "status", text: "Look closely. One of them is different." });
+    const wrap = h("div", { class: "gate" }, night, msg);
+    const NO = ["Not that one.", "Keep looking.", "It shines a little warmer than the rest.", "It is breathing, slowly."];
+    let hint = 0, wrong = 0, won = false;
+    function nudge(v) { hint = Math.min(1, hint + v); night.style.setProperty("--hint", hint.toFixed(2)); }
+    const timer = setInterval(function () { if (!wrap.isConnected || won) { clearInterval(timer); return; } nudge(.08); }, 6000);
+    stars.forEach(function (b, k) {
+      b.addEventListener("click", function () {
+        if (won || b.classList.contains("out")) return;
+        if (k !== target) { b.classList.add("out"); msg.textContent = NO[wrong++ % NO.length]; nudge(.2); return; }
+        won = true; night.classList.add("won"); b.classList.add("found");
+        msg.textContent = "There it is.";
+        const r = b.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 110, ["#ffe2a0", "#fff8e2", "#d2a24a"]);
+        later(wrap, i, 3000);
+      });
+    });
+    return wrap;
+  }
+
+  const GATES = { photo: photoGate, code: codeGate, rose: roseGate, lantern: lanternGate, dig: digGate, star: starGate };
+
   // ---------- Chapters ----------
   const list = document.getElementById("chapters"), els = [];
   function build(i, mode) {           // mode: "", "opening" (just unlocked) or "fresh" (just passed)
@@ -835,7 +1079,7 @@
     }
     c.text.forEach(function (t) { card.appendChild(h("p", { text: t })); });
     if (status === "open") {
-      card.appendChild(c.gate.type === "photo" ? photoGate(i, c.gate) : c.gate.type === "code" ? codeGate(i, c.gate) : roseGate(i));
+      card.appendChild(GATES[c.gate.type](i, c.gate));
       (c.reward || []).forEach(function (r) { const u = r.src || r.pic; if (u) { const pre = new Image(); pre.src = u; } });
     } else {
       const row = h("div", { class: "done-row" });
@@ -861,7 +1105,8 @@
     const passed = put(i, "fresh");
     if (i + 1 < N) put(i + 1, "opening");
     trail(true);
-    if (state.done === N) petalsOn = true;
+    if (state.done === 6) rain("petal", 40000);
+    if (state.done === N) rain("star", 0);
     const first = passed.children[1] || passed;
     setTimeout(function () { first.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 350);
     setTimeout(function () { burst(W / 2, H / 2, 90, GOLD); }, 1100);
@@ -869,7 +1114,7 @@
 
   for (let i = 0; i < N; i++) put(i, "");
   trail(false);
-  if (state.done === N) petalsOn = true;
+  if (state.done === N) rain("star", 0);
 
   // ---------- Intro ----------
   const intro = document.getElementById("intro"), seal = document.getElementById("seal");
