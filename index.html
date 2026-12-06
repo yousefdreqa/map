@@ -390,7 +390,7 @@
   .clip { display: block; width: 100%; max-width: 420px; margin: 0 auto; border-radius: 8px; box-shadow: 0 16px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(210,162,74,.35); }
 
   /* ---------- Games ---------- */
-  .gname { margin: 0; font: italic 400 1.35rem var(--title); text-align: center; }
+  .gname { margin: 0; font: 400 2.2rem/1.1 var(--script); color: var(--wax); text-align: center; }
   .gate .how { margin: 0; text-align: center; }
   .arena {
     display: block; width: 100%; aspect-ratio: 18 / 23; border-radius: 10px;
@@ -1377,27 +1377,29 @@
     return wrap;
   }
 
-  function feastGate(i, g) {           // the photo first, then the three games, one after the other
+  function feastGate(i, g, past) {     // the photo first, then the three games, then the code; finished games stay on the page
     const holder = h("div");
-    const steps = [
-      function (next) { return photoGate(i, g, next); },
-      catchGame, pairsGame,
-      function (next) { return shineGame(i, next); },
-      function () { return codeGate(i, g.code); }
-    ];
-    function show(n, moved) {
-      if (n >= steps.length) { delete state.steps[i]; complete(i); return; }
-      state.steps[i] = n; save();
-      const el = steps[n](function () { if (el.isConnected && state.done === i) show(n + 1, true); });
-      holder.textContent = ""; holder.appendChild(el);
-      if (moved) {
-        el.classList.add("appear");
-        setTimeout(function () { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 150);
-      }
+    const LAST = 4;
+    let cur = past ? LAST : (state.steps[i] || 0);
+    if (!past && !state.photos[i]) cur = 0;
+    function make(n) {
+      let el;
+      const next = function () { if (!past && n === cur && state.done === i && el.isConnected) go(); };
+      if (n === 0) el = past ? null : cur > 0 ? h("div", { class: "gate" }, h("div", { class: "polaroid" }, h("img", { src: state.photos[i], alt: "Your proof photo" }))) : photoGate(i, g, next);
+      else if (n === 1) el = catchGame(next);
+      else if (n === 2) el = pairsGame(next);
+      else if (n === 3) el = state.photos[i] ? shineGame(i, next) : null;
+      else el = past ? null : codeGate(i, g.code);
+      return el;
     }
-    let n = state.steps[i] || 0;
-    if (!state.photos[i]) n = 0;
-    show(n, false);
+    function go() {
+      cur++; state.steps[i] = cur; save();
+      if (cur === 1) holder.replaceChild(make(0), holder.firstChild);
+      const el = make(cur);
+      holder.appendChild(el); el.classList.add("appear");
+      setTimeout(function () { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 150);
+    }
+    for (let n = 0; n <= Math.min(cur, LAST); n++) { const el = make(n); if (el) holder.appendChild(el); }
     return holder;
   }
 
@@ -1431,6 +1433,7 @@
       card.appendChild(GATES[c.gate.type](i, c.gate));
       (c.reward || []).forEach(function (r) { const u = r.src || r.pic; if (u) { const pre = new Image(); pre.src = u; } });
     } else {
+      if (c.gate.type === "feast") card.appendChild(feastGate(i, c.gate, true));
       const row = h("div", { class: "done-row" });
       if (state.photos[i]) row.appendChild(h("div", { class: "polaroid" }, h("img", { src: state.photos[i], alt: "Your proof photo" })));
       row.appendChild(h("span", { class: "stamp", text: "Passed" }));
