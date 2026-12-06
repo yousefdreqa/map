@@ -384,6 +384,31 @@
   .sound.off { filter: grayscale(1) brightness(.75); }
   .sound.off::after { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; background: #fff3da; transform: rotate(-45deg); }
 
+  /* ---------- Book pages and clips ---------- */
+  .page .tilt img { aspect-ratio: auto; }
+  .scroll .fragment { margin-bottom: 18px; }
+  .clip { display: block; width: 100%; max-width: 420px; margin: 0 auto; border-radius: 8px; box-shadow: 0 16px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(210,162,74,.35); }
+
+  /* ---------- Puzzle board ---------- */
+  .puzzle { display: block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--paper-deep) url(img/b0.jpg) center / 100% 100% no-repeat; }
+  .pc { position: absolute; background-image: url(img/b1.jpg); background-repeat: no-repeat; opacity: 0; filter: brightness(1.9) sepia(1); transition: opacity 1.6s ease, filter 1.6s ease; }
+  .pc.on { opacity: 1; filter: none; }
+  .board {
+    position: fixed; right: 10px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 65;
+    width: 64px; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.6), 0 0 0 1.5px rgba(210,162,74,.65);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .board:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .board.new { animation: boardnew 1.8s ease 2; }
+  @keyframes boardnew { 50% { scale: 1.16; box-shadow: 0 0 24px rgba(210,162,74,.95), 0 0 0 2px var(--gold); } }
+  @media (min-width: 1100px) {
+    .board { right: 16px; bottom: auto; top: 50%; translate: 0 -50%; width: min(300px, calc((100vw - 680px) / 2 - 32px)); }
+  }
+  #boardbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 12px; background: rgba(12,7,3,.94); animation: fadein .3s ease; }
+  #boardbox .stage { width: min(94vw, 82vh, 760px); animation: zoomin .35s cubic-bezier(.2,.8,.2,1); }
+  #boardbox .close { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 2; min-height: 44px; padding: 6px 20px; }
+
   /* ---------- Lightbox ---------- */
   #lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(12,7,3,.94); animation: fadein .3s ease; }
   @keyframes fadein { from { opacity: 0; } }
@@ -438,7 +463,7 @@
   <header>
     <p class="name">Mohammed,</p>
     <h1>The Treasure Map</h1>
-    <p class="sub">The search has begun. Ten missions, nine fragments, one treasure.</p>
+    <p class="sub">The search has begun. Eleven missions, nine fragments, one treasure.</p>
     <div class="rule">&#10022;</div>
   </header>
 
@@ -462,6 +487,12 @@
   <div id="chapters"></div>
 </main>
 
+<button class="board" id="board" type="button" aria-label="Your puzzle board. Tap to enlarge"><span class="puzzle"></span></button>
+<div id="boardbox" hidden role="dialog" aria-modal="true" aria-label="Your puzzle board">
+  <button class="btn close" type="button">Close</button>
+  <div class="stage"><span class="puzzle"></span></div>
+</div>
+
 <button class="sound" id="sound" type="button" hidden aria-label="Music" aria-pressed="true">&#9834;&#xFE0E;</button>
 
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged picture">
@@ -474,7 +505,7 @@
 (function () {
   "use strict";
   const KEY = "treasure-map-v1";
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
   const MAPS = 9;
   const KNIGHT = "♞︎";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -482,7 +513,9 @@
   const IMG = {
     mission: "img/s0.jpg", m1: "img/p-k3.jpg", m2: "img/p-w8.jpg", m3: "img/p-d5.jpg",
     gift: "img/g-t2.jpg", recipe: "img/r-c4.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg",
-    m7: "img/p-e6.jpg", m8: "img/p-s2.jpg", m9: "img/p-z0.jpg"
+    m7: "img/p-e6.jpg", m8: "img/p-s2.jpg", m9: "img/p-z0.jpg",
+    v1: "img/v1.mp4", v2: "img/v2.mp4", v3: "img/v3.mp4", v4: "img/v4.mp4",
+    c1: "img/c-1.jpg", c2: "img/c-2.jpg", c3: "img/c-3.jpg", c4: "img/c-4.jpg", c5: "img/c-5.jpg", c6: "img/c-6.jpg", c7: "img/c-7.jpg", c8: "img/c-8.jpg"
   };
 
   const LETTERS = {
@@ -546,8 +579,28 @@
     { title: "The Library",
       text: ["Your fourth fragment carries a seal. Follow it: it opens a book.",
              "One last word is kept by Nadia. Ask her for it."],
-      gate: { type: "code", seed: 5, keys: ["18kv9cqvxsc"], label: "Nadia's word", cta: "Speak the word" },
+      gate: { type: "code", seed: 5, keys: ["1w88ivoeqqe"], label: "Nadia's word", cta: "Speak the word" },
       reward: [{ map: 5, src: IMG.m5, alt: "Map fragment 5: a flying cart of books leaving the library for a small planet where a little prince sits beside a rose." }] },
+
+    { title: "The Pages", kicker: "December 4",
+      text: ["The book is open. Follow its pages in order.",
+             "At the end, a code is asked of you."],
+      pages: [
+        { v: IMG.v1, alt: "The knight pulls a cart of books and a globe out of the library." },
+        { v: IMG.v2, alt: "An open book glows, and the figure of a traveller rises from its pages." },
+        { v: IMG.v3, alt: "A traveller with a yellow scarf walks into a sky of stars and flying pages." },
+        { src: IMG.c1, alt: "December 4, clue for the treasure hunt: between the pages of this book the search will begin again and continue indefinitely, until it encounters the symbol of infinity." },
+        { src: IMG.c2, alt: "The dedication page of the book, to Leon Werth." },
+        { src: IMG.c3, alt: "Chapter 1 of the book: the drawings of the boa constrictor." },
+        { src: IMG.c4, alt: "Voucher for a soft and cuddly piece of winter wear of your selection." },
+        { v: IMG.v4, alt: "Map fragment 5 comes alive: the cart of books flies from the library to the little planet." },
+        { src: IMG.c5, alt: "Chapter 2 of the book: the breakdown in the desert and the little voice asking for a sheep." },
+        { src: IMG.c6, alt: "The next page of chapter 2: draw me a sheep." },
+        { src: IMG.c7, alt: "The next page of chapter 2: the little fellow in the desert." },
+        { src: IMG.c8, alt: "The last page of chapter 2: the sheep, the box, and the little prince." }
+      ],
+      gate: { type: "code", seed: 6, keys: ["xwm3uc8odm"], label: "The code", cta: "Enter the code" },
+      reward: [] },
 
     { title: "The Rose",
       text: ["A rose does not bloom for someone in a hurry.",
@@ -585,14 +638,14 @@
 
   // ---------- Saved progress ----------
   if (/[?&]reset\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} }
-  let state = { opened: false, done: 0, photos: {} };
+  let state = { v: 2, opened: false, done: 0, photos: {} };
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && typeof s.done === "number") state = { opened: !!s.opened, done: Math.max(0, Math.min(N, s.done)), photos: s.photos || {} };
+    if (s && typeof s.done === "number") state = { v: 2, opened: !!s.opened, done: Math.max(0, Math.min(N, s.done + (s.v !== 2 && s.done > 5 ? 1 : 0))), photos: s.photos || {} };
   } catch (e) {}
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { try { localStorage.setItem(KEY, JSON.stringify({ opened: state.opened, done: state.done, photos: {} })); } catch (e2) {} }
+    catch (e) { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, opened: state.opened, done: state.done, photos: {} })); } catch (e2) {} }
   }
 
   // ---------- Small helpers ----------
@@ -734,10 +787,11 @@
   addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) closeBox(); });
 
   // ---------- Pictures ----------
-  function picture(src, alt, caption, sub, fresh, delay) {
+  function picture(src, alt, caption, sub, fresh, delay, lazy) {
     const img = h("img", { alt: alt });
+    if (lazy) img.loading = "lazy";
     const tilt = h("span", { class: "tilt" }, img, h("span", { class: "shine" }));
-    const frame = h("button", { class: "frame", type: "button", "aria-label": "Enlarge: " + caption }, tilt);
+    const frame = h("button", { class: "frame", type: "button", "aria-label": caption ? "Enlarge: " + caption : "Enlarge the picture" }, tilt);
     const cap = h("figcaption", { text: caption });
     if (sub) cap.appendChild(h("small", { text: sub }));
     const fig = h("figure", { class: "fragment" }, frame, cap);
@@ -761,6 +815,19 @@
       img.addEventListener("error", go, { once: true });
     }
     img.src = src;
+    return fig;
+  }
+
+  function page(m) {
+    if (m.v) {
+      const v = h("video", { class: "clip", loop: "", muted: "", autoplay: "", playsinline: "", preload: "metadata", "aria-label": m.alt });
+      v.muted = true; v.src = m.v;
+      v.addEventListener("click", function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
+      return h("figure", { class: "fragment" }, v);
+    }
+    const fig = picture(m.src, m.alt, "", "Tap to enlarge", false, 0, true);
+    fig.classList.add("page");
+    fig.querySelector("small").style.color = "var(--ink-soft)";
     return fig;
   }
 
@@ -1094,6 +1161,7 @@
       card.appendChild(lead);
     }
     c.text.forEach(function (t) { card.appendChild(h("p", { text: t })); });
+    if (c.pages) { card.lastChild.style.marginBottom = "18px"; c.pages.forEach(function (m) { card.appendChild(page(m)); }); }
     if (status === "open") {
       card.appendChild(GATES[c.gate.type](i, c.gate));
       (c.reward || []).forEach(function (r) { const u = r.src || r.pic; if (u) { const pre = new Image(); pre.src = u; } });
@@ -1115,13 +1183,42 @@
     return n;
   }
 
+  // ---------- Puzzle board ----------
+  const boardBtn = document.getElementById("board"), boardBox = document.getElementById("boardbox");
+  const BS = 1254, PY = [258, 540], PX = [[26, 247], [247, 447], [447, 648], [648, 848], [848, 1242]];
+  document.querySelectorAll(".puzzle").forEach(function (p) {
+    PX.forEach(function (r, k) {
+      const e = h("span", { class: "pc", "data-k": String(k + 1) });
+      const x = r[0] / BS, y = PY[0] / BS, w = (r[1] - r[0]) / BS, ht = (PY[1] - PY[0]) / BS;
+      e.style.left = x * 100 + "%"; e.style.top = y * 100 + "%"; e.style.width = w * 100 + "%"; e.style.height = ht * 100 + "%";
+      e.style.backgroundSize = (100 / w) + "% " + (100 / ht) + "%";
+      e.style.backgroundPosition = (x / (1 - w) * 100) + "% " + (y / (1 - ht) * 100) + "%";
+      p.appendChild(e);
+    });
+  });
+  function board(fresh) {
+    let m = 0;
+    for (let k = 0; k < state.done; k++) CH[k].reward.forEach(function (r) { if (r.map > m) m = r.map; });
+    document.querySelectorAll(".pc").forEach(function (e) { e.classList.toggle("on", +e.getAttribute("data-k") <= m); });
+    if (fresh) { boardBtn.classList.remove("new"); void boardBtn.offsetWidth; boardBtn.classList.add("new"); }
+  }
+  function closeBoard() { boardBox.hidden = true; document.body.style.overflow = ""; boardBtn.focus(); }
+  boardBtn.addEventListener("click", function () {
+    boardBox.hidden = false; document.body.style.overflow = "hidden";
+    boardBox.querySelector(".close").focus();
+  });
+  boardBox.querySelector(".close").addEventListener("click", closeBoard);
+  boardBox.addEventListener("click", function (e) { if (e.target === boardBox) closeBoard(); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && !boardBox.hidden) closeBoard(); });
+
   function complete(i) {
     if (i !== state.done) return;
     state.done = i + 1; save();
     const passed = put(i, "fresh");
     if (i + 1 < N) put(i + 1, "opening");
     trail(true);
-    if (state.done === 6) rain("petal", 40000);
+    if (CH[i].gate.type === "rose") rain("petal", 40000);
+    if (CH[i].reward.some(function (r) { return r.map; })) setTimeout(function () { board(true); }, reduce ? 0 : 2600);
     if (state.done === N) rain("star", 0);
     const first = passed.children[1] || passed;
     setTimeout(function () { first.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 350);
@@ -1130,6 +1227,7 @@
 
   for (let i = 0; i < N; i++) put(i, "");
   trail(false);
+  board(false);
   if (state.done === N) rain("star", 0);
 
   // ---------- Music ----------
