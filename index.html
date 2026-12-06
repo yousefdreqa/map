@@ -616,8 +616,7 @@
       reward: [{ map: 5, hidden: true }] },
 
     { title: "The Pages", kicker: "December 4",
-      text: ["The book is open. Follow its pages in order.",
-             "At the end, a code is asked of you."],
+      text: ["The book is open. Follow its pages in order."],
       pages: [
         { v: IMG.v1, alt: "The knight pulls a cart of books and a globe out of the library." },
         { v: IMG.v4, alt: "Map fragment 5 comes alive: the cart of books flies from the library to the little planet." },
@@ -632,7 +631,7 @@
         { src: IMG.c7, alt: "The next page of chapter 2: the little fellow in the desert." },
         { src: IMG.c8, alt: "The last page of chapter 2: the sheep, the box, and the little prince." }
       ],
-      gate: { type: "code", seed: 6, keys: ["xwm3uc8odm"], label: "The code", cta: "Enter the code" },
+      gate: { type: "next", cta: "Turn the page" },
       reward: [] },
 
     { title: "The Next Pages",
@@ -656,7 +655,7 @@
         { src: IMG.n5, alt: "A black and white sports shoe." },
         { src: IMG.n6, alt: "A pair of white sports shoes on a tiled floor." }
       ],
-      gate: { type: "feast", cta: "Photograph your shoes" },
+      gate: { type: "feast", cta: "Photograph your shoes", code: { seed: 6, keys: ["xwm3uc8odm"], label: "The code", cta: "Enter the code" } },
       reward: [] },
 
     { title: "The Rose",
@@ -1387,7 +1386,8 @@
     const steps = [
       function (next) { return photoGate(i, g, next); },
       catchGame, pairsGame,
-      function (next) { return shineGame(i, next); }
+      function (next) { return shineGame(i, next); },
+      function () { return codeGate(i, g.code); }
     ];
     function show(n, moved) {
       if (n >= steps.length) { delete state.steps[i]; complete(i); return; }
