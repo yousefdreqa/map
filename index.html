@@ -389,6 +389,36 @@
   .scroll .fragment { margin-bottom: 18px; }
   .clip { display: block; width: 100%; max-width: 420px; margin: 0 auto; border-radius: 8px; box-shadow: 0 16px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(210,162,74,.35); }
 
+  /* ---------- Games ---------- */
+  .gname { margin: 0; font: italic 400 1.35rem var(--title); text-align: center; }
+  .gate .how { margin: 0; text-align: center; }
+  .arena {
+    display: block; width: 100%; aspect-ratio: 18 / 23; border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 60%, #7a5630, #3a2613);
+    box-shadow: inset 0 0 30px #000, 0 0 0 1px rgba(90,50,14,.6);
+    touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none;
+  }
+  .arena:focus-visible, .mc:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .memo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .mc { aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+  .mc .in { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s ease; }
+  .mc.up .in { transform: rotateY(180deg); }
+  .mc .bk, .mc .ft { position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .mc .bk {
+    display: grid; place-items: center; font-size: 1.6rem; color: #5f110e;
+    background: radial-gradient(circle at 32% 28%, var(--wax-hi), var(--wax) 60%, #5f110e);
+    box-shadow: inset 0 0 0 3px rgba(95,17,14,.35), 0 3px 7px rgba(40,10,5,.5);
+  }
+  .mc .ft { transform: rotateY(180deg); background: var(--paper-deep) center / cover no-repeat; box-shadow: 0 0 0 1.5px rgba(210,162,74,.65), 0 3px 7px rgba(40,10,5,.5); }
+  .mc.ok .ft { box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(210,162,74,.8); }
+  .shoe { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--wood); box-shadow: 0 0 0 1px rgba(90,50,14,.6); }
+  .shoe > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shoe.clean .sand { opacity: 0; pointer-events: none; }
+  .gifts { position: absolute; left: 6px; right: 6px; bottom: 8px; display: flex; justify-content: center; gap: 1.5%; pointer-events: none; }
+  .gifts img { width: 11%; aspect-ratio: 1; border-radius: 6px; opacity: 0; box-shadow: 0 0 0 1.5px rgba(210,162,74,.8), 0 4px 8px rgba(0,0,0,.6); }
+  .shoe.clean .gifts img { opacity: 1; animation: giftin .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(1.2s + var(--d, 0s)); }
+  @keyframes giftin { from { opacity: 0; transform: translateY(-70px) scale(.4) rotate(-20deg); } }
+
   /* ---------- Puzzle board ---------- */
   .puzzle { display: block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--paper-deep) url(img/b0.jpg) center / 100% 100% no-repeat; }
   .pc { position: absolute; background-image: url(img/b2.jpg); background-repeat: no-repeat; opacity: 0; filter: brightness(1.9) sepia(1); transition: opacity 1.6s ease, filter 1.6s ease; }
@@ -463,7 +493,7 @@
   <header>
     <p class="name">Mohammed,</p>
     <h1>The Treasure Map</h1>
-    <p class="sub">The search has begun. Ten missions, nine fragments, one treasure.</p>
+    <p class="sub">The search has begun. Twelve missions, nine fragments, one treasure.</p>
     <div class="rule">&#10022;</div>
   </header>
 
@@ -505,7 +535,7 @@
 (function () {
   "use strict";
   const KEY = "treasure-map-v1";
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"];
   const MAPS = 9;
   const KNIGHT = "♞︎";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -515,8 +545,11 @@
     gift: "img/g-t2.jpg", recipe: "img/r-c4.jpg", m4: "img/p-q7.jpg", m5: "img/p-b1.jpg", m6: "img/p-r9.jpg",
     m7: "img/p-e6.jpg", m8: "img/p-s2.jpg", m9: "img/p-z0.jpg",
     v1: "img/v1.mp4", v2: "img/v2.mp4", v3: "img/v3.mp4", v4: "img/v4.mp4",
-    c1: "img/c-1.jpg", c2: "img/c-2.jpg", c3: "img/c-3.jpg", c4: "img/c-4.jpg", c5: "img/c-5.jpg", c6: "img/c-6.jpg", c7: "img/c-7.jpg", c8: "img/c-8.jpg"
+    c1: "img/c-1.jpg", c2: "img/c-2.jpg", c3: "img/c-3.jpg", c4: "img/c-4.jpg", c5: "img/c-5.jpg", c6: "img/c-6.jpg", c7: "img/c-7.jpg", c8: "img/c-8.jpg",
+    c9: "img/c-9.jpg", c10: "img/c-10.jpg", c11: "img/c-11.jpg",
+    n1: "img/n-1.jpg", n2: "img/n-2.jpg", n3: "img/n-3.jpg", n4: "img/n-4.jpg", n5: "img/n-5.jpg", n6: "img/n-6.jpg"
   };
+  const TILES = [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return "img/t-" + k + ".jpg"; });
 
   const LETTERS = {
     rose: { greet: "My Beloved Mohammed,", sign: ["Your rose."], lines: [
@@ -602,6 +635,30 @@
       gate: { type: "code", seed: 6, keys: ["xwm3uc8odm"], label: "The code", cta: "Enter the code" },
       reward: [] },
 
+    { title: "The Next Pages",
+      text: ["The book goes on. Read the next pages."],
+      pages: [
+        { src: IMG.c9, alt: "Chapter 3 of the book: the little prince asks about the plane. You have fallen from heaven!" },
+        { src: IMG.c10, alt: "The next page of chapter 3: what planet are you from? The sheep and its box." },
+        { src: IMG.c11, alt: "Chapter 4 of the book: the asteroid B 612 and the Turkish astronomer." }
+      ],
+      gate: { type: "next", cta: "Turn the page" },
+      reward: [] },
+
+    { title: "Saint Nicholas", kicker: "December 6",
+      text: ["A new day, and an old tradition. Read about it first.",
+             "Then clean your shoes, put them in front of the door, and photograph them."],
+      pages: [
+        { src: IMG.n1, alt: "A scroll with the date December 6." },
+        { src: IMG.n2, alt: "Who is Saint Nicholas? A bishop known for his generosity. In Germany, on the night of December 5, children put their clean shoes in front of the door, and find sweets, nuts and small gifts in them the next morning." },
+        { src: IMG.n3, alt: "The Saint Nicholas Day shoe tradition: a pair of boots in front of a door, filled with an orange, chocolate coins and a candy cane." },
+        { src: IMG.n4, alt: "Five shoes in a row, each filled with sweets and small gifts." },
+        { src: IMG.n5, alt: "A black and white sports shoe." },
+        { src: IMG.n6, alt: "A pair of white sports shoes on a tiled floor." }
+      ],
+      gate: { type: "feast", cta: "Photograph your shoes" },
+      reward: [] },
+
     { title: "The Rose",
       text: ["A rose does not bloom for someone in a hurry.",
              "Press and hold to care for it. Let go too soon and it begins to fade."],
@@ -641,14 +698,19 @@
 
   // ---------- Saved progress ----------
   if (/[?&]reset\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} }
-  let state = { v: 2, opened: false, done: 0, photos: {} };
+  let state = { v: 3, opened: false, done: 0, photos: {}, steps: {} };
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && typeof s.done === "number") state = { v: 2, opened: !!s.opened, done: Math.max(0, Math.min(N, s.done + (s.v !== 2 && s.done > 5 ? 1 : 0))), photos: s.photos || {} };
+    if (s && typeof s.done === "number") {
+      let d = s.done, ph = s.photos || {};
+      if (!s.v && d > 5) d++;                      // The Pages was added at 5
+      if (s.v !== 3 && d > 6) d += 2;              // The Next Pages and Saint Nicholas were added at 6 and 7
+      state = { v: 3, opened: !!s.opened, done: Math.max(0, Math.min(N, d)), photos: ph, steps: s.v === 3 && s.steps || {} };
+    }
   } catch (e) {}
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, opened: state.opened, done: state.done, photos: {} })); } catch (e2) {} }
+    catch (e) { try { localStorage.setItem(KEY, JSON.stringify({ v: 3, opened: state.opened, done: state.done, photos: {}, steps: state.steps })); } catch (e2) {} }
   }
 
   // ---------- Small helpers ----------
@@ -892,7 +954,7 @@
     rd.readAsDataURL(file);
   }
 
-  function photoGate(i, g) {
+  function photoGate(i, g, next) {
     const input = h("input", { type: "file", accept: "image/*", class: "sr" });
     const pick = h("label", { class: "btn ghost" }, h("span", { text: g.cta }), input);
     const shot = h("img", { alt: "The photo you chose" });
@@ -912,7 +974,7 @@
         go.hidden = false;
       });
     });
-    go.addEventListener("click", function () { if (data) { state.photos[i] = data; complete(i); } });
+    go.addEventListener("click", function () { if (data) { state.photos[i] = data; if (next) next(); else complete(i); } });
     return h("div", { class: "gate" }, pick, pol, go, msg);
   }
 
@@ -1140,7 +1202,210 @@
     return wrap;
   }
 
-  const GATES = { photo: photoGate, code: codeGate, rose: roseGate, lantern: lanternGate, dig: digGate, star: starGate };
+  function nextGate(i, g) {
+    const btn = h("button", { class: "btn", type: "button", text: g.cta });
+    btn.addEventListener("click", function () { complete(i); });
+    return h("div", { class: "gate" }, btn);
+  }
+
+  // ---------- Games ----------
+  function catchGame(next) {
+    const GW = 360, GH = 460, NEED = 15, CW = 96, TOP = GH - 66;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    const cv = h("canvas", { class: "arena", width: GW * d, height: GH * d, tabindex: "0", role: "img", "aria-label": "Gifts are falling. Move the cart left and right to catch them." });
+    const g = cv.getContext("2d"); g.scale(d, d);
+    const start = h("button", { class: "btn", type: "button", text: "Start" });
+    const msg = h("p", { class: "msg", role: "status", text: "Catch " + NEED + " gifts." });
+    const wrap = h("div", { class: "gate" },
+      h("p", { class: "gname", text: "The first game: the cart" }),
+      h("p", { class: "how", text: "Gifts are falling. Slide the cart left and right and catch " + NEED + " of them." }),
+      cv, start, msg);
+    const imgs = TILES.map(function (src) { const im = new Image(); im.src = src; return im; });
+    let x = GW / 2, dir = 0, items = [], held = [], got = 0, last = 0, wait = 0, on = false, won = false;
+    function box(sz) { const r = sz * .18, a = -sz / 2; g.beginPath(); g.moveTo(a + r, a); g.arcTo(a + sz, a, a + sz, a + sz, r); g.arcTo(a + sz, a + sz, a, a + sz, r); g.arcTo(a, a + sz, a, a, r); g.arcTo(a, a, a + sz, a, r); g.closePath(); }
+    function tile(im, cx, cy, sz, rot) {
+      g.save(); g.translate(cx, cy); g.rotate(rot);
+      box(sz); g.fillStyle = "#e0c389"; g.fill();
+      if (im.complete && im.naturalWidth) { g.save(); g.clip(); g.drawImage(im, -sz / 2, -sz / 2, sz, sz); g.restore(); }
+      g.lineWidth = 1.5; g.strokeStyle = "#d2a24a"; g.stroke();
+      g.restore();
+    }
+    function draw() {
+      g.clearRect(0, 0, GW, GH);
+      items.forEach(function (it) { tile(it.im, it.x, it.y, 54, it.rot); });
+      held.forEach(function (im, k) { tile(im, x + (k - 1) * 26, TOP - 6 - (k === 1 ? 8 : 0), 30, (k - 1) * .25); });
+      g.lineWidth = 3; g.lineCap = "round"; g.strokeStyle = "#3a2413";
+      g.beginPath(); g.moveTo(x + CW / 2 - 4, TOP + 6); g.lineTo(x + CW / 2 + 16, TOP - 14); g.stroke();
+      g.beginPath(); g.moveTo(x - CW / 2, TOP); g.lineTo(x + CW / 2, TOP); g.lineTo(x + CW / 2 - 10, TOP + 36); g.lineTo(x - CW / 2 + 10, TOP + 36); g.closePath();
+      g.fillStyle = "#6d4c2c"; g.fill(); g.lineWidth = 2; g.stroke();
+      g.strokeStyle = "rgba(58,36,19,.55)"; g.lineWidth = 1.5;
+      for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * 17, TOP + 2); g.lineTo(x + k * 14, TOP + 34); g.stroke(); }
+      [-26, 26].forEach(function (o) {
+        g.beginPath(); g.arc(x + o, TOP + 46, 11, 0, 6.283); g.fillStyle = "#3a2613"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#d2a24a"; g.stroke();
+        g.beginPath(); g.arc(x + o, TOP + 46, 3, 0, 6.283); g.fillStyle = "#d2a24a"; g.fill();
+      });
+    }
+    function loop(t) {
+      if (!wrap.isConnected) return;
+      const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+      x = Math.max(CW / 2, Math.min(GW - CW / 2, x + dir * 330 * dt));
+      if (!won) {
+        wait -= dt;
+        if (wait <= 0) {
+          wait = Math.max(.5, .95 - got * .02);
+          items.push({ im: imgs[Math.floor(Math.random() * imgs.length)], x: rnd(34, GW - 34), y: -30, vy: rnd(140, 190) + got * 5, rot: rnd(-.3, .3), vr: rnd(-1, 1) });
+        }
+      }
+      for (let k = items.length - 1; k >= 0; k--) {
+        const it = items[k];
+        it.y += it.vy * dt; it.rot += it.vr * dt;
+        if (!won && it.y + 22 >= TOP && it.y <= TOP + 24 && Math.abs(it.x - x) < CW / 2 + 8) {
+          items.splice(k, 1); got++; held.push(it.im); if (held.length > 3) held.shift();
+          const r = cv.getBoundingClientRect();
+          burst(r.left + it.x * r.width / GW, r.top + TOP * r.height / GH, 14, GOLD);
+          msg.textContent = "Caught " + got + " of " + NEED + ".";
+          if (got >= NEED) {
+            won = true; msg.textContent = "The cart is full.";
+            burst(r.left + r.width / 2, r.top + r.height / 2, 80, GOLD);
+            setTimeout(next, reduce ? 600 : 2200);
+          }
+        } else if (it.y > GH + 40) items.splice(k, 1);
+      }
+      draw();
+      if (won && !items.length) return;
+      requestAnimationFrame(loop);
+    }
+    function at(e) { const r = cv.getBoundingClientRect(); x = Math.max(CW / 2, Math.min(GW - CW / 2, (e.clientX - r.left) * GW / r.width)); if (!on) draw(); }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (z) {} at(e); });
+    cv.addEventListener("pointermove", at);
+    cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") dir = -1; else if (e.key === "ArrowRight") dir = 1; else return; e.preventDefault(); });
+    cv.addEventListener("keyup", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") dir = 0; });
+    cv.addEventListener("blur", function () { dir = 0; });
+    start.addEventListener("click", function () {
+      if (on) return; on = true; start.hidden = true; cv.focus({ preventScroll: true });
+      requestAnimationFrame(function (t) { last = t; requestAnimationFrame(loop); });
+    });
+    draw();
+    return wrap;
+  }
+
+  function pairsGame(next) {
+    const grid = h("div", { class: "memo" });
+    const msg = h("p", { class: "msg", role: "status", text: "Pairs found: 0 of " + TILES.length + "." });
+    const wrap = h("div", { class: "gate" },
+      h("p", { class: "gname", text: "The second game: the pairs" }),
+      h("p", { class: "how", text: "Every gift has a twin. Turn two cards at a time and find all the pairs." }),
+      grid, msg);
+    const deck = TILES.concat(TILES);
+    for (let k = deck.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const z = deck[k]; deck[k] = deck[j]; deck[j] = z; }
+    let open = [], found = 0, busy = false;
+    deck.forEach(function (src) {
+      const ft = h("span", { class: "ft" }); ft.style.backgroundImage = "url(" + src + ")";
+      const b = h("button", { class: "mc", type: "button", "aria-label": "A hidden card" },
+        h("span", { class: "in" }, h("span", { class: "bk", text: KNIGHT, "aria-hidden": "true" }), ft));
+      b.addEventListener("click", function () {
+        if (busy || b.classList.contains("up")) return;
+        b.classList.add("up"); open.push({ b: b, src: src });
+        if (open.length < 2) return;
+        const a = open[0], c = open[1]; open = [];
+        if (a.src === c.src) {
+          a.b.classList.add("ok"); c.b.classList.add("ok"); found++;
+          msg.textContent = "Pairs found: " + found + " of " + TILES.length + ".";
+          const r = b.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, 18, GOLD);
+          if (found === TILES.length) {
+            msg.textContent = "Every gift has found its twin.";
+            const q = grid.getBoundingClientRect();
+            burst(q.left + q.width / 2, q.top + q.height / 2, 80, GOLD);
+            setTimeout(next, reduce ? 600 : 2200);
+          }
+        } else {
+          busy = true;
+          setTimeout(function () { a.b.classList.remove("up"); c.b.classList.remove("up"); busy = false; }, 900);
+        }
+      });
+      grid.appendChild(b);
+    });
+    return wrap;
+  }
+
+  function shineGame(i, next) {
+    const CW = 640, CHT = 480;
+    const photo = h("img", { src: state.photos[i], alt: "Your shoes" });
+    const gifts = h("div", { class: "gifts", "aria-hidden": "true" });
+    TILES.forEach(function (src, k) { const im = h("img", { src: src, alt: "" }); im.style.setProperty("--d", (k * .14) + "s"); gifts.appendChild(im); });
+    const cv = h("canvas", { class: "sand", width: CW, height: CHT, tabindex: "0", role: "img", "aria-label": "Your shoes under a layer of dust. Rub to polish them, or press Enter." });
+    const shoe = h("div", { class: "shoe" }, photo, gifts, cv);
+    const msg = h("p", { class: "msg", role: "status", text: "Rub the dust away." });
+    const wrap = h("div", { class: "gate" },
+      h("p", { class: "gname", text: "The third game: the shine" }),
+      h("p", { class: "how", text: "He only visits clean shoes. Polish yours with your finger until they shine." }),
+      shoe, msg);
+    const g = cv.getContext("2d");
+    g.fillStyle = "rgba(58,38,19,.96)"; g.fillRect(0, 0, CW, CHT);
+    for (let k = 0; k < 2600; k++) { g.fillStyle = "rgba(210,162,74," + (Math.random() * .16) + ")"; g.fillRect(Math.random() * CW, Math.random() * CHT, 2, 2); }
+    g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.fillStyle = "#000"; g.lineWidth = 84; g.lineCap = "round";
+    let down = false, lx = 0, ly = 0, moves = 0, clean = false;
+    function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CHT / r.height]; }
+    function rub(x, y, fromLast) {
+      g.beginPath();
+      if (fromLast) { g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); } else { g.arc(x, y, 42, 0, 6.283); g.fill(); }
+      lx = x; ly = y;
+    }
+    function check() {
+      if (clean) return;
+      const d = g.getImageData(0, 0, CW, CHT).data;
+      let clear = 0, n = 0;
+      for (let p = 3; p < d.length; p += 4 * 53) { n++; if (d[p] < 40) clear++; }
+      if (clear / n > .6) {
+        clean = true; shoe.classList.add("clean");
+        msg.textContent = "Saint Nicholas has been here.";
+        const r = shoe.getBoundingClientRect();
+        setTimeout(function () { burst(r.left + r.width / 2, r.top + r.height * .8, 80, GOLD); }, reduce ? 0 : 1400);
+        setTimeout(next, reduce ? 600 : 5200);
+      }
+    }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (z) {} down = true; const p = pos(e); rub(p[0], p[1], false); });
+    cv.addEventListener("pointermove", function (e) {
+      if (!down || clean) return;
+      const p = pos(e); rub(p[0], p[1], true);
+      if (++moves % 6 === 0) burst(e.clientX, e.clientY, 2, GOLD);
+      if (moves % 14 === 0) check();
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) { cv.addEventListener(ev, function () { down = false; check(); }); });
+    cv.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      for (let k = 0; k < 4; k++) rub(rnd(40, CW - 40), rnd(40, CHT - 40), false);
+      check();
+    });
+    return wrap;
+  }
+
+  function feastGate(i, g) {           // the photo first, then the three games, one after the other
+    const holder = h("div");
+    const steps = [
+      function (next) { return photoGate(i, g, next); },
+      catchGame, pairsGame,
+      function (next) { return shineGame(i, next); }
+    ];
+    function show(n, moved) {
+      if (n >= steps.length) { delete state.steps[i]; complete(i); return; }
+      state.steps[i] = n; save();
+      const el = steps[n](function () { if (el.isConnected && state.done === i) show(n + 1, true); });
+      holder.textContent = ""; holder.appendChild(el);
+      if (moved) {
+        el.classList.add("appear");
+        setTimeout(function () { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 150);
+      }
+    }
+    let n = state.steps[i] || 0;
+    if (!state.photos[i]) n = 0;
+    show(n, false);
+    return holder;
+  }
+
+  const GATES = { photo: photoGate, code: codeGate, rose: roseGate, lantern: lanternGate, dig: digGate, star: starGate, next: nextGate, feast: feastGate };
 
   // ---------- Chapters ----------
   const list = document.getElementById("chapters"), els = [];
