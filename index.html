@@ -391,7 +391,7 @@
 
   /* ---------- Puzzle board ---------- */
   .puzzle { display: block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--paper-deep) url(img/b0.jpg) center / 100% 100% no-repeat; }
-  .pc { position: absolute; background-image: url(img/b1.jpg); background-repeat: no-repeat; opacity: 0; filter: brightness(1.9) sepia(1); transition: opacity 1.6s ease, filter 1.6s ease; }
+  .pc { position: absolute; background-image: url(img/b2.jpg); background-repeat: no-repeat; opacity: 0; filter: brightness(1.9) sepia(1); transition: opacity 1.6s ease, filter 1.6s ease; }
   .pc.on { opacity: 1; filter: none; }
   .board {
     position: fixed; right: 10px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 65;
@@ -1186,11 +1186,12 @@
 
   // ---------- Puzzle board ----------
   const boardBtn = document.getElementById("board"), boardBox = document.getElementById("boardbox");
-  const BS = 1254, PY = [258, 540], PX = [[26, 247], [247, 447], [447, 648], [648, 848], [848, 1242]];
+  const BS = 1254, R1 = [258, 524], R2 = [524, 690];
+  const PX = [[26, 247, R1], [247, 447, R1], [447, 648, R1], [648, 848, R1], [848, 1242, R1], [26, 247, R2], [247, 447, R2], [447, 648, R2], [648, 860, R2]];
   document.querySelectorAll(".puzzle").forEach(function (p) {
     PX.forEach(function (r, k) {
       const e = h("span", { class: "pc", "data-k": String(k + 1) });
-      const x = r[0] / BS, y = PY[0] / BS, w = (r[1] - r[0]) / BS, ht = (PY[1] - PY[0]) / BS;
+      const x = r[0] / BS, y = r[2][0] / BS, w = (r[1] - r[0]) / BS, ht = (r[2][1] - r[2][0]) / BS;
       e.style.left = x * 100 + "%"; e.style.top = y * 100 + "%"; e.style.width = w * 100 + "%"; e.style.height = ht * 100 + "%";
       e.style.backgroundSize = (100 / w) + "% " + (100 / ht) + "%";
       e.style.backgroundPosition = (x / (1 - w) * 100) + "% " + (y / (1 - ht) * 100) + "%";
