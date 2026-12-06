@@ -463,7 +463,7 @@
   <header>
     <p class="name">Mohammed,</p>
     <h1>The Treasure Map</h1>
-    <p class="sub">The search has begun. Eleven missions, nine fragments, one treasure.</p>
+    <p class="sub">The search has begun. Ten missions, nine fragments, one treasure.</p>
     <div class="rule">&#10022;</div>
   </header>
 
@@ -576,7 +576,7 @@
                { map: 4, src: IMG.m4, alt: "Map fragment 4: a road from the ziggurat to a library, with a QR code.",
                  link: { href: "https://onemorelibrary.com/index.php/en/the-little-prince", text: "Open what the seal hides" } }] },
 
-    { title: "The Library",
+    { title: "The Library", place: true,
       text: ["Your fourth fragment carries a seal. Follow it: it opens a book.",
              "One last word is kept by Nadia. Ask her for it."],
       gate: { type: "code", seed: 5, keys: ["1w88ivoeqqe"], label: "Nadia's word", cta: "Speak the word" },
@@ -635,6 +635,9 @@
                { letter: "star" }] }
   ];
   const N = CH.length;
+  const NUM = []; let M = 0;          // a place is a step on the road, not a numbered mission
+  CH.forEach(function (c) { NUM.push(c.place ? -1 : M++); });
+  function passed() { let n = 0; for (let k = 0; k < state.done; k++) if (!CH[k].place) n++; return n; }
 
   // ---------- Saved progress ----------
   if (/[?&]reset\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} }
@@ -753,18 +756,18 @@
 
   // ---------- Trail ----------
   const rail = document.getElementById("rail"), fill = rail.querySelector(".fill"), nodes = [];
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < M; i++) {
     const n = h("span", { class: "node", text: String(i + 1), "aria-hidden": "true" });
-    n.style.left = ((i + 1) / N * 100) + "%";
+    n.style.left = ((i + 1) / M * 100) + "%";
     rail.appendChild(n); nodes.push(n);
   }
   const knight = h("span", { class: "knight", text: KNIGHT, "aria-hidden": "true" });
   rail.appendChild(knight);
   function trail(move) {
-    const pct = (state.done / N * 100) + "%";
+    const got = passed(), pct = (got / M * 100) + "%";
     fill.style.width = pct; knight.style.left = pct;
-    nodes.forEach(function (n, i) { n.classList.toggle("got", i < state.done); });
-    document.getElementById("count").textContent = state.done === N ? "The treasure is yours" : state.done + " of " + N + " missions passed";
+    nodes.forEach(function (n, i) { n.classList.toggle("got", i < got); });
+    document.getElementById("count").textContent = state.done === N ? "The treasure is yours" : got + " of " + M + " missions passed";
     if (move) { knight.classList.remove("hop"); void knight.offsetWidth; knight.classList.add("hop"); }
   }
 
@@ -1148,12 +1151,12 @@
     if (status === "locked") {
       sec.appendChild(h("div", { class: "scroll rise" },
         h("span", { class: "wax", text: KNIGHT, "aria-hidden": "true" }),
-        h("div", null, h("h2", { text: "Mission " + ROMAN[i] }), h("p", { text: "Sealed. Pass mission " + ROMAN[i - 1] + " to open it." }))));
+        h("div", null, h("h2", { text: c.place ? c.title : "Mission " + ROMAN[NUM[i]] }), h("p", { text: "Sealed. Pass " + (CH[i - 1].place ? "the " + CH[i - 1].title.replace(/^The /, "") : "mission " + ROMAN[NUM[i - 1]]) + " to open it." }))));
       watch(sec.firstChild);
       return sec;
     }
     const card = h("div", { class: "scroll" + (mode ? "" : " rise") },
-      h("p", { class: "kicker", text: "Mission " + ROMAN[i] + (c.kicker ? " · " + c.kicker : "") }),
+      c.place && !c.kicker ? null : h("p", { class: "kicker", text: c.place ? c.kicker : "Mission " + ROMAN[NUM[i]] + (c.kicker ? " · " + c.kicker : "") }),
       h("h2", { text: c.title }));
     if (c.lead) {
       const lead = picture(c.lead.src, c.lead.alt, c.lead.caption || "The mission card", "Tap to enlarge", false, 0);
