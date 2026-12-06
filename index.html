@@ -391,6 +391,7 @@
 
   /* ---------- Games ---------- */
   .gname { margin: 0; font: 400 2.2rem/1.1 var(--script); color: var(--wax); text-align: center; }
+  .gate .letter { align-self: stretch; padding: 4px 4px 0; }
   .gate .how { margin: 0; text-align: center; }
   .arena {
     display: block; width: 100%; aspect-ratio: 18 / 23; border-radius: 10px;
@@ -547,7 +548,7 @@
     v1: "img/v1.mp4", v2: "img/v2.mp4", v3: "img/v3.mp4", v4: "img/v4.mp4",
     c1: "img/c-1.jpg", c2: "img/c-2.jpg", c3: "img/c-3.jpg", c4: "img/c-4.jpg", c5: "img/c-5.jpg", c6: "img/c-6.jpg", c7: "img/c-7.jpg", c8: "img/c-8.jpg",
     c9: "img/c-9.jpg", c10: "img/c-10.jpg", c11: "img/c-11.jpg",
-    n1: "img/n-1.jpg", n2: "img/n-2.jpg"
+    n1: "img/n-1.jpg", n2: "img/n-2.jpg", n7: "img/n-7.jpg"
   };
   const TILES = [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return "img/t-" + k + ".jpg"; });
 
@@ -557,6 +558,12 @@
       "But what makes a rose precious is not its beauty, nor how rare it may be. It is the tenderness with which you care for it, the time you devote to it, and the love that makes it yours.",
       "For what is essential is invisible to the eye.",
       "And that is what makes your rose special and unique in all the universe." ] },
+    nicholas: { greet: "Dear Mohammed,", sign: ["Saint Nicholas"], lines: [
+      "I came by in the night, quietly, the way I always do.",
+      "I found your shoes clean and waiting by the door, and I knew at once that a kind heart lives in this house.",
+      "So I have filled them: a mandarin for sweetness, nuts for strength, chocolate for joy, and a small gift for the road ahead.",
+      "I ask nothing in return. Only this: carry the kindness a little further, to someone who does not expect it.",
+      "Someone who loves you very much told me where to find you." ] },
     star: { greet: "Beloved Mohammed,", sign: ["Forever yours,", "Nadia"], lines: [
       "You have traveled so far to find this treasure.",
       "You have followed the clues, crossed oceans on the wings of your imagination and wandered through foreign lands. You have opened envelopes filled with letters, and even soared beyond the boundaries of reality, through the paradoxical and fantastical worlds of fairy tales.",
@@ -1382,20 +1389,29 @@
     const LAST = 4;
     let cur = past ? LAST : (state.steps[i] || 0);
     if (!past && !state.photos[i]) cur = 0;
-    function make(n) {
+    function make(n, fresh) {
       let el;
       const next = function () { if (!past && n === cur && state.done === i && el.isConnected) go(); };
       if (n === 0) el = past ? null : cur > 0 ? h("div", { class: "gate" }, h("div", { class: "polaroid" }, h("img", { src: state.photos[i], alt: "Your proof photo" }))) : photoGate(i, g, next);
       else if (n === 1) el = catchGame(next);
       else if (n === 2) el = pairsGame(next);
       else if (n === 3) el = state.photos[i] ? shineGame(i, next) : null;
-      else el = past ? null : codeGate(i, g.code);
+      else {
+        const fig = picture(IMG.n7, "A pair of white sports shoes filled with gifts: a chocolate Saint Nicholas, a snowman, gold coins, nuts, a mandarin, a small sack, a present and a candy cane. A tag reads: December 6, Saint Nicholas.", "", "Tap to enlarge", false, 0);
+        fig.classList.add("page"); fig.querySelector("small").style.color = "var(--ink-soft)";
+        const L = LETTERS.nicholas, note = h("div", { class: "letter" + (fresh ? " writing" : "") });
+        const ps = [h("p", { class: "greet", text: L.greet })];
+        L.lines.forEach(function (x) { ps.push(h("p", { text: x })); });
+        L.sign.forEach(function (x) { ps.push(h("p", { class: "sign", text: x })); });
+        ps.forEach(function (p, k) { if (fresh) p.style.setProperty("--d", (1 + k * 1.8) + "s"); note.appendChild(p); });
+        el = h("div", null, h("div", { class: "gate" }, fig, note), past ? null : codeGate(i, g.code));
+      }
       return el;
     }
     function go() {
       cur++; state.steps[i] = cur; save();
       if (cur === 1) holder.replaceChild(make(0), holder.firstChild);
-      const el = make(cur);
+      const el = make(cur, true);
       holder.appendChild(el); el.classList.add("appear");
       setTimeout(function () { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 150);
     }
