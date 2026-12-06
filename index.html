@@ -580,7 +580,7 @@
       text: ["Your fourth fragment carries a seal. Follow it: it opens a book.",
              "One last word is kept by Nadia. Ask her for it."],
       gate: { type: "code", seed: 5, keys: ["1w88ivoeqqe"], label: "Nadia's word", cta: "Speak the word" },
-      reward: [{ map: 5, src: IMG.m5, alt: "Map fragment 5: a flying cart of books leaving the library for a small planet where a little prince sits beside a rose." }] },
+      reward: [{ map: 5, hidden: true }] },
 
     { title: "The Pages", kicker: "December 4",
       text: ["The book is open. Follow its pages in order.",
@@ -836,6 +836,7 @@
     let d = fresh ? .5 : 0;
     CH[i].reward.forEach(function (r) {
       let el;
+      if (r.hidden) return;
       if (r.map) {
         el = picture(r.src, r.alt, "Fragment " + ROMAN[r.map - 1] + " of " + ROMAN[MAPS - 1], "Tap to enlarge", fresh, d);
         out.push(el);
